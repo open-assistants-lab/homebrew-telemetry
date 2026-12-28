@@ -1,75 +1,56 @@
-# Homebrew formula template for runwatch.
+# Homebrew transition stub for runwatch -> tracebook (kept for one release).
 #
-# `packaging/build-release.sh` renders this into `Formula/runwatch.rb`, substituting the version,
-# the archive name and its digest. It is deliberately a template: a committed formula with a
-# guessed digest would either fail to install or install the wrong bytes.
-#
-# The tap is expected to be `open-assistants-lab/telemetry`, matching the sibling
-# `open-assistants-lab/coding` tap that carries etti.
+# `packaging/build-release.sh` renders this into `Formula/runwatch.rb` with the same version,
+# archive names and digests as `tracebook`. The stub exists so that `etti` 0.1.24's
+# `depends_on "open-assistants-lab/telemetry/runwatch"` and installed runwatch 0.2.0 kegs keep
+# working through `brew upgrade`; it installs no `runwatch` binary.
 class Runwatch < Formula
-  desc "Local operational diagnostics for coding agents"
+  desc "Transition stub for tracebook (formerly runwatch)"
   homepage "https://github.com/open-assistants-lab/homebrew-telemetry"
-  version "0.2.0"
+  version "0.3.0"
   license "MIT"
 
-  # SQLite is statically linked, so every archive is target-specific: no universal binary. The Linux
-  # build is static musl, so it carries no glibc floor and runs on any modern distribution.
+  depends_on "open-assistants-lab/telemetry/tracebook"
+
   on_macos do
     depends_on arch: :arm64
     depends_on macos: :sonoma
     on_arm do
-      url "https://github.com/open-assistants-lab/homebrew-telemetry/releases/download/v0.2.0/runwatch-0.2.0-9c7c4ba950e4-macos-arm64.tar.gz"
-      sha256 "d4cd395d84ca1ffd74e3222b888f7df1f3667df45dc75aa345a9c61237c6261e"
+      url "https://github.com/open-assistants-lab/homebrew-telemetry/releases/download/v0.3.0/tracebook-0.3.0-7255cbe15dd4-macos-arm64.tar.gz"
+      sha256 "0688d9f8a58c87e2460e8c4844fa800369c63e9017d9027fff412e5ed1fadd71"
     end
   end
 
   on_linux do
+    depends_on arch: :x86_64
     on_intel do
-      url "https://github.com/open-assistants-lab/homebrew-telemetry/releases/download/v0.2.0/runwatch-0.2.0-9c7c4ba950e4-linux-amd64.tar.gz"
-      sha256 "3100c6fe7723552790d2376f18d96c5910de18035dc5bc0b0f1b2d7bfee7608c"
+      url "https://github.com/open-assistants-lab/homebrew-telemetry/releases/download/v0.3.0/tracebook-0.3.0-7255cbe15dd4-linux-amd64.tar.gz"
+      sha256 "4cc237adb9a697c9abc038d4f02ca1bba554dc351232b983f8c6c5303d4ec74d"
     end
   end
 
   def install
-    bin.install "runwatch"
-    doc.install "README.txt", "NOTICE.txt"
+    # Transition stub: install no binary; tracebook owns bin/tracebook.
+    doc.install "README.txt"
   end
 
-  # No `service` block on purpose. `brew services start runwatch` would run an always-on daemon,
-  # which is a different product from a tool you start when you want to look at something. Start
-  # it in a terminal with `runwatch serve` and stop it with ctrl-c.
   def caveats
     <<~EOS
-      Start it yourself; there is no background service:
+      runwatch was renamed to tracebook in 0.3.0. `brew upgrade runwatch` installs this
+      one-release transition stub and `tracebook`; it installs no runwatch binary and depends on
+      tracebook, so `etti` 0.1.24 and existing runwatch installs keep working.
 
-          runwatch serve
+      Upgrade note: stop any running 0.2.x runwatch process before the first `tracebook serve`.
+      On that first 0.3.0 `serve`, an existing $XDG_DATA_HOME/runwatch (else
+      ~/.local/share/runwatch) data folder moves once, byte for byte, to the sibling tracebook
+      folder. A restarted 0.2.x binary can re-create a legacy store beside the tracebook store.
 
-      It prints a one-time URL. Open it once to exchange the token for a cookie.
-      Ingest on /v1/* is open on loopback; everything that returns stored data needs the token.
-
-      Etti finds runwatch automatically through its advertisement file, so no flag or
-      configuration is needed. With runwatch stopped, Etti simply sends nothing.
-
-      Storage: ~/.local/share/runwatch (28-day retention, plus a disk bound).
-      `brew uninstall` does not delete it; remove that directory to delete everything.
-
-      Artifact metadata read-through needs Etti 0.1.12 or later and both flags — the bounded
-      inspector, and the state directory it is allowed to read through that inspector:
-
-          runwatch serve --etti-inspector /abs/path/to/etti --etti-state ~/.local/share/etti/instances/<instance>
-
-      No account, no egress, no telemetry of its own. Not a sandbox: it runs as you.
+      Use `tracebook serve` and the `tracebook` commands from now on. This stub and the legacy
+      `runwatch` names are removed one release after 0.3.0.
     EOS
   end
 
   test do
-    # Offline and isolated: a disposable data directory, no daemon, no network, no live store.
-    ENV["HOME"] = testpath.to_s
-    ENV["XDG_DATA_HOME"] = (testpath / "data").to_s
-    system bin / "runwatch", "help"
-    assert_match "runwatch 0.2.0", shell_output("#{bin}/runwatch --version")
-
-    (testpath / "data").mkpath
-    system bin / "runwatch", "sweep", "--data-dir", (testpath / "data").to_s
+    system formula_opt_bin("tracebook")/"tracebook", "--version"
   end
 end
