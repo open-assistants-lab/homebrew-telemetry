@@ -8,18 +8,20 @@ tracebook serve
 ```
 
 Already have runwatch 0.2.0 (with or without `etti`)? Upgrade it with `brew upgrade runwatch`: it
-replaces the 0.2.0 keg with the 0.3.0 transition stub, installs `tracebook 0.3.0`, and removes
-`bin/runwatch`. Do not run `brew install tracebook` beside an installed runwatch 0.2.0 keg; that
-leaves `bin/runwatch` in place.
+replaces the 0.2.0 keg with the 0.3.0 compatibility package (revision 1), which installs the
+`tracebook` binary directly from the same 0.3.0 archive, and removes `bin/runwatch`. Trusting only
+`open-assistants-lab/telemetry/runwatch` is enough; whole-tap trust is not required. Do not run
+`brew install tracebook` beside an installed runwatch 0.2.0 keg; that leaves `bin/runwatch` in place.
 
 ## tracebook — renamed from runwatch in 0.3.0
 
 The product, the formula and the binary are `tracebook` from 0.3.0, with a one-release bridge for
-`runwatch` and for installed Etti builds. `Formula/runwatch.rb` stays for one release as a transition
-stub: it depends on `tracebook`, installs no binary, and keeps `etti` 0.1.24's
-`depends_on "open-assistants-lab/telemetry/runwatch"` and `brew upgrade runwatch` working.
-`formula_renames.json` stays `{"odograph": "runwatch"}`; the live stub is not also declared an old name
-of `tracebook`.
+`runwatch` and for installed Etti builds. `Formula/runwatch.rb` stays for one release as a
+compatibility package (revision 1): it installs the same `tracebook` binary from the 0.3.0 archive,
+has no dependency on the `tracebook` formula, and conflicts with `tracebook` both ways. It keeps
+`etti` 0.1.24's `depends_on "open-assistants-lab/telemetry/runwatch"` and formula-only trust working.
+`formula_renames.json` stays `{"odograph": "runwatch"}`; the live compatibility package is not also
+declared an old name of `tracebook`.
 
 **Upgrade note: stop runwatch and run `brew upgrade runwatch` first; the data folder moves once.**
 Stop any running runwatch before the first `tracebook serve`. On that first 0.3.0 `serve` start, an
@@ -30,7 +32,7 @@ restarted 0.2.x process can re-create a legacy store beside the tracebook store,
 
 | contract value | 0.3.0 |
 |---|---|
-| formula, binary | `tracebook` (formula `runwatch` is a one-release stub) |
+| formula, binary | `tracebook` (formula `runwatch` is a one-release compatibility package installing `tracebook`) |
 | data directory | `$XDG_DATA_HOME/tracebook`, else `~/.local/share/tracebook` (file name stays `advertise.json`) |
 | advertisement schema | `tracebook.advertise.v1`; dual-writes `runwatch.advertise.v1` |
 | credential header, cookie | `x-tracebook-token` (legacy `x-runwatch-token` accepted for one release), `tracebook_session` |
