@@ -31,8 +31,6 @@ class Tracebook < Formula
     end
   end
 
-  conflicts_with "runwatch", because: "both install `tracebook`"
-
   def install
     bin.install "tracebook"
     doc.install "README.txt", "NOTICE.txt"

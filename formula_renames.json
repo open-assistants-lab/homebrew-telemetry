@@ -1,3 +1,4 @@
 {
-  "odograph": "runwatch"
+  "odograph": "tracebook",
+  "runwatch": "tracebook"
 }
